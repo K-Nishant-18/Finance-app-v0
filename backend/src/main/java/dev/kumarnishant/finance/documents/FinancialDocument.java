@@ -1,0 +1,6 @@
+package dev.kumarnishant.finance.documents;
+import jakarta.persistence.*; import java.time.LocalDateTime; import org.hibernate.annotations.CreationTimestamp;
+@Entity @Table(name="financial_documents") public class FinancialDocument {
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column(name="user_id",nullable=false) private Long userId; @Column(name="file_name",nullable=false,length=255) private String fileName; @Column(name="content_type",nullable=false,length=120) private String contentType; @Column(name="file_size",nullable=false) private long fileSize; @Lob @Column(name="file_data",nullable=false,columnDefinition="LONGBLOB") private byte[] fileData; @CreationTimestamp @Column(name="created_at",nullable=false,updatable=false) private LocalDateTime createdAt;
+ protected FinancialDocument(){} public FinancialDocument(Long userId,String fileName,String contentType,byte[] data){this.userId=userId;this.fileName=fileName;this.contentType=contentType;this.fileData=data;this.fileSize=data.length;} public Long getId(){return id;} public Long getUserId(){return userId;} public String getFileName(){return fileName;} public String getContentType(){return contentType;} public long getFileSize(){return fileSize;} public byte[] getFileData(){return fileData;} public LocalDateTime getCreatedAt(){return createdAt;}
+}

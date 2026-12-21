@@ -1,0 +1,21 @@
+CREATE TABLE planning_records (
+ id BIGINT NOT NULL AUTO_INCREMENT,
+ user_id BIGINT NOT NULL,
+ kind VARCHAR(16) NOT NULL,
+ name VARCHAR(160) NOT NULL,
+ amount DECIMAL(15,2) NOT NULL,
+ current_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+ target_date DATE NULL,
+ cadence VARCHAR(16) NULL,
+ next_renewal DATE NULL,
+ active BOOLEAN NOT NULL DEFAULT TRUE,
+ details VARCHAR(2000) NOT NULL DEFAULT '',
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY (id),
+ KEY idx_planning_owner_kind_date (user_id,kind,target_date),
+ CONSTRAINT fk_planning_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+ CONSTRAINT chk_planning_kind CHECK (kind IN ('GOAL','SUBSCRIPTION','ASSET','LIABILITY','INVESTMENT')),
+ CONSTRAINT chk_planning_amount CHECK (amount >= 0 AND current_amount >= 0),
+ CONSTRAINT chk_planning_cadence CHECK (cadence IS NULL OR cadence IN ('WEEKLY','MONTHLY','QUARTERLY','YEARLY'))
+);

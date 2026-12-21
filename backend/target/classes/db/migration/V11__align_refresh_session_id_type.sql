@@ -1,0 +1,2 @@
+ALTER TABLE refresh_sessions
+  MODIFY COLUMN id VARCHAR(36) NOT NULL;
