@@ -29,8 +29,21 @@ function downloadCsv(data: FinanceSummary) {
     return `"${(/^[=+@\-\t\r]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`
   }
   const rows = [
+    ['Report summary', 'Value'],
+    ['Period start', data.periodStart],
+    ['Period end', data.periodEnd],
+    ['Total income (INR)', data.totalIncome.toFixed(2)],
+    ['Total expenses (INR)', data.totalExpenses.toFixed(2)],
+    ['Net cash flow (INR)', data.netCashFlow.toFixed(2)],
+    ['Transaction count', data.transactionCount],
+    [],
+    ['Monthly totals'],
     ['Month', 'Income (INR)', 'Expenses (INR)', 'Net cash flow (INR)'],
     ...data.monthly.map((month) => [month.month, month.income.toFixed(2), month.expenses.toFixed(2), month.netCashFlow.toFixed(2)]),
+    [],
+    ['Expenses by category'],
+    ['Category', 'Expenses (INR)'],
+    ...data.expensesByCategory.map((category) => [category.category, category.amount.toFixed(2)]),
   ]
   const blob = new Blob([`\uFEFF${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}`], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
@@ -64,7 +77,7 @@ export function FinanceActivityPage({ page, demoMode }: { page: string; demoMode
         <article className="module-stat"><span>Transactions</span><strong>{(summary?.transactionCount ?? 0).toLocaleString('en-IN')}</strong><small>In selected period</small></article>
       </div>
       <div className="module-grid module-grid-main">
-        <section className="panel module-panel workspace-panel trend-panel"><div className="module-panel-heading"><div><p className="section-kicker">SIX MONTHS · INR</p><h2>Income and spending</h2></div></div><div className="module-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={summary?.monthly ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}><CartesianGrid stroke="var(--line)" strokeDasharray="3 5" vertical={false} /><XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 11 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 10 }} tickFormatter={(value) => `₹${Math.round(Number(value) / 1000)}k`} /><Tooltip formatter={(value) => formatINR(Number(value))} contentStyle={{ background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 8, color: 'var(--text)' }} /><Bar dataKey="income" name="Income" fill="var(--green)" radius={[4, 4, 0, 0]} /><Bar dataKey="expenses" name="Expenses" fill="var(--orange)" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div></section>
+        <section className="panel module-panel workspace-panel trend-panel"><div className="module-panel-heading"><div><p className="section-kicker">LAST {months} MONTHS · INR</p><h2>Income and spending</h2></div></div><div className="module-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={summary?.monthly ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}><CartesianGrid stroke="var(--line)" strokeDasharray="3 5" vertical={false} /><XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 11 }} /><YAxis tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 10 }} tickFormatter={(value) => `₹${Math.round(Number(value) / 1000)}k`} /><Tooltip formatter={(value) => formatINR(Number(value))} contentStyle={{ background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 8, color: 'var(--text)' }} /><Bar dataKey="income" name="Income" fill="var(--green)" radius={[4, 4, 0, 0]} /><Bar dataKey="expenses" name="Expenses" fill="var(--orange)" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div></section>
         <section className="panel module-panel workspace-panel"><div className="module-panel-heading"><div><p className="section-kicker">ACTUAL TRANSACTIONS</p><h2>{isIncome ? 'Income by month' : 'Expenses by category'}</h2></div></div>{isIncome ? <div className="workspace-ledger">{summary?.monthly.map((month) => <div className="workspace-ledger-row" key={month.month}><span className="workspace-ledger-icon">{month.month.slice(5)}</span><div><strong>{month.month}</strong><small>Net cash flow {formatINR(month.netCashFlow)}</small></div><b>{formatINR(month.income)}</b></div>)}</div> : <div className="workspace-ledger">{summary?.expensesByCategory.map((item) => <div className="workspace-ledger-row" key={item.category}><span className="workspace-ledger-icon">{item.category.slice(0, 1)}</span><div><strong>{item.category}</strong><small>Expense total for selected period</small></div><b>{formatINR(item.amount)}</b></div>)}{summary?.expensesByCategory.length === 0 && <p className="module-muted">No expenses recorded in this period.</p>}</div>}</section>
       </div>
       <section className="panel module-panel workspace-panel"><div className="module-panel-heading"><div><p className="section-kicker">MONTHLY TOTALS</p><h2>Cash flow by month</h2></div></div><div className="workspace-ledger">{summary?.monthly.map((month) => <div className="workspace-ledger-row" key={`summary-${month.month}`}><span className="workspace-ledger-icon">{month.month.slice(5)}</span><div><strong>{month.month}</strong><small>Income {formatINR(month.income)} · Expenses {formatINR(month.expenses)}</small></div><b>{formatINR(month.netCashFlow)}</b></div>)}</div></section>
