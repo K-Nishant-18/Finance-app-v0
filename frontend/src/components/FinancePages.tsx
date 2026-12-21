@@ -13,6 +13,7 @@ import { FinanceActivityPage } from './FinanceActivityPage'
 import { FinanceInsightsPage } from './FinanceInsightsPage'
 import { FinancialDocumentsPage } from './FinancialDocumentsPage'
 import { TaxPlannerPage } from './TaxPlannerPage'
+import { SettingsPage } from './SettingsPage'
 
 type FinancePagesProps = { page: string; onToast: (message: string) => void; accessToken: string; demoMode: boolean }
 type ApiTransaction = { id: number; description: string; category: string; accountName: string | null; amount: number; type: 'INCOME' | 'EXPENSE' | 'TRANSFER'; transactionDate: string; paymentMethod: string | null; notes: string | null; recurring: boolean; subscription: boolean; taxDeductible: boolean }
@@ -239,6 +240,7 @@ export function FinancePages({ page, onToast, accessToken, demoMode }: FinancePa
   if (page === 'Insights') return <FinanceInsightsPage demoMode={demoMode} />
   if (page === 'Financial Documents') return <FinancialDocumentsPage demoMode={demoMode} onToast={onToast} />
   if (page === 'Taxes') return <TaxPlannerPage demoMode={demoMode} />
+  if (page === 'Settings') return <SettingsPage accessToken={accessToken} demoMode={demoMode} onToast={onToast} />
   if (page === 'Notes') return <div className="module-page"><NotesPage demoMode={demoMode} /></div>
   if (page === 'Transactions') return <div className="module-page"><TransactionPage onToast={onToast} accessToken={accessToken} demoMode={demoMode} /></div>
   if (page === 'Accounts' || page === 'Categories & Tags') return <FinanceCatalogPage page={page} onToast={onToast} accessToken={accessToken} demoMode={demoMode} />

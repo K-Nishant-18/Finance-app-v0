@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class WorkspaceRecordService {
   private static final Set<String> RESOURCES = Set.of(
-      "GOAL", "ASSET", "LIABILITY", "INVESTMENT", "SUBSCRIPTION", "TAX", "DOCUMENT", "INSIGHT");
+      "GOAL", "ASSET", "LIABILITY", "INVESTMENT", "SUBSCRIPTION", "TAX", "DOCUMENT", "INSIGHT", "SETTINGS");
   private final WorkspaceRecordRepository records;
 
   public WorkspaceRecordService(WorkspaceRecordRepository records) { this.records = records; }
