@@ -54,11 +54,11 @@ function downloadCsv(data: FinanceSummary) {
   URL.revokeObjectURL(url)
 }
 
-export function FinanceActivityPage({ page, demoMode }: { page: string; demoMode: boolean }) {
+export function FinanceActivityPage({ page, demoMode, accessToken }: { page: string; demoMode: boolean; accessToken: string }) {
   const pageCopy = copy[page] ?? copy.Reports
   const [months, setMonths] = useState(6)
   const summaryQuery = useQuery({
-    queryKey: ['report-summary', months],
+    queryKey: ['report-summary', accessToken, months],
     queryFn: () => apiRequest<FinanceSummary>(`/api/v1/reports/summary?months=${months}`),
     enabled: !demoMode,
   })

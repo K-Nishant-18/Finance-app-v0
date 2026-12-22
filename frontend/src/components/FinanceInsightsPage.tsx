@@ -5,9 +5,9 @@ import { formatINR } from '../lib/format'
 type Summary={periodStart:string;periodEnd:string;totalIncome:number;totalExpenses:number;netCashFlow:number;monthly:{month:string;income:number;expenses:number;netCashFlow:number}[];expensesByCategory:{category:string;amount:number}[]}
 type Goal={id:number;name:string;amount:number;currentAmount:number;targetDate:string|null}
 
-export function FinanceInsightsPage({demoMode}:{demoMode:boolean}) {
-  const reports=useQuery({queryKey:['report-summary',6],queryFn:()=>apiRequest<Summary>('/api/v1/reports/summary?months=6'),enabled:!demoMode})
-  const goals=useQuery({queryKey:['planning','GOAL'],queryFn:()=>apiRequest<Goal[]>('/api/v1/planning/GOAL'),enabled:!demoMode})
+export function FinanceInsightsPage({demoMode,accessToken}:{demoMode:boolean;accessToken:string}) {
+  const reports=useQuery({queryKey:['report-summary',accessToken,6],queryFn:()=>apiRequest<Summary>('/api/v1/reports/summary?months=6'),enabled:!demoMode})
+  const goals=useQuery({queryKey:['planning',accessToken,'GOAL'],queryFn:()=>apiRequest<Goal[]>('/api/v1/planning/GOAL'),enabled:!demoMode})
   if(demoMode) return <div className="module-page"><h1>Insights</h1><p>Sign in to see observations based on your saved transactions.</p></div>
   if(reports.isPending||goals.isPending) return <div className="module-page"><h1>Insights</h1><p role="status">Analyzing your saved records…</p></div>
   if(reports.isError||goals.isError) return <div className="module-page"><h1>Insights</h1><p role="alert">Could not load the data needed for insights.</p><button className="secondary-button" onClick={()=>{void reports.refetch();void goals.refetch()}}>Try again</button></div>

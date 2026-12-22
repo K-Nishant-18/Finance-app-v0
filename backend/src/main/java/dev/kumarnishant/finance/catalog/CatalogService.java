@@ -18,7 +18,7 @@ public class CatalogService {
   }
 
   public void seedDefaultCategories(Long userId) {
-    for (String name : List.of("Housing & utilities", "Food & dining", "Transport", "Shopping", "Health & wellness", "Other")) {
+    for (String name : List.of("Housing & utilities", "Food & dining", "Transport", "Shopping", "Health & wellness", "Subscriptions", "Loan payment", "Other")) {
       if (!categories.existsByUserIdAndTypeAndNameIgnoreCase(userId, CategoryType.EXPENSE, name)) {
         categories.save(new FinanceCategory(userId, new CatalogController.CategoryRequest(name, CategoryType.EXPENSE, null, null, null, false)));
       }

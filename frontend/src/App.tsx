@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { AppShell } from './components/AppShell'
 import { AuthScreen } from './components/AuthScreen'
 import { endSession, getCurrentUser, restoreSession, setAccessToken, type AuthUser } from './lib/api'
 
 export default function App() {
+  const queryClient = useQueryClient()
   const [light, setLight] = useState(false)
   const [accessToken, setToken] = useState<string | null>(null)
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -33,7 +35,7 @@ export default function App() {
     demoMode={demoMode}
     userDisplayName={demoMode ? 'Sample Viewer' : user?.displayName ?? ''}
     userEmail={demoMode ? 'Read-only preview' : user?.email ?? ''}
-    onSignOut={async () => { if (!demoMode) await endSession(); setDemoMode(false); setToken(null); setUser(null) }}
+    onSignOut={async () => { if (!demoMode) await endSession(); queryClient.clear(); setDemoMode(false); setToken(null); setUser(null) }}
     onToggleTheme={() => setLight((value) => !value)}
   />
 }
