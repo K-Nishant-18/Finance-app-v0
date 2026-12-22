@@ -401,6 +401,62 @@ h1, h2, p { margin-top: 0; }
 .workspace-sample-note > span:last-child { margin-left: auto; color: var(--muted); letter-spacing: 0; }
 .workspace-sample-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
 .workspace-panel { min-width: 0; }
+.investment-home { gap: 18px; }
+.investment-demo-notice { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.investment-demo-icon { display: grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border-radius: 9px; color: var(--orange); background: var(--orange-soft); }
+.investment-demo-notice strong { font-size: 12px; }
+.investment-demo-notice p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.investment-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.investment-summary-grid .module-stat { min-width: 0; }
+.investment-summary-grid .module-stat > strong { font-size: clamp(20px, 2vw, 28px); }
+.investment-positive { color: var(--green) !important; }
+.investment-negative { color: var(--red) !important; }
+.investment-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.investment-tabs button { position: relative; border: 0; padding: 12px 16px 14px; color: var(--muted); background: transparent; cursor: pointer; }
+.investment-tabs button.active { color: var(--text); font-weight: 600; }
+.investment-tabs button.active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: var(--orange); content: ''; }
+.investment-overview-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .9fr); gap: 14px; align-items: stretch; }
+.investment-overview-grid > :first-child { grid-row: span 2; }
+.investment-allocation-list { display: flex; flex-direction: column; gap: 18px; }
+.investment-allocation-row > div:first-child { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 11px; }
+.investment-allocation-row > div:first-child strong { font-weight: 500; }
+.investment-allocation-row > div:first-child span { color: var(--muted); white-space: nowrap; }
+.investment-allocation-row > div:first-child b { margin-left: 8px; color: var(--text); }
+.investment-allocation-row .category-track { height: 6px; }
+.investment-allocation-row .category-fill { background: var(--orange); }
+.investment-sip-feature > strong, .investment-sip-total { font: 600 24px 'Space Grotesk', sans-serif; }
+.investment-sip-feature > strong small, .investment-sip-total small { color: var(--muted); font: 400 11px inherit; }
+.investment-sip-feature p, .investment-options p { color: var(--muted); font-size: 11px; line-height: 1.65; }
+.investment-compare { display: flex; flex-direction: column; gap: 16px; }
+.investment-compare > div { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; align-items: center; font-size: 11px; }
+.investment-compare span { color: var(--muted); }
+.investment-compare strong { font-size: 12px; }
+.investment-compare i { grid-column: 1 / -1; height: 6px; border-radius: 8px; background: var(--orange); }
+.investment-table-wrap { overflow-x: auto; }
+.investment-table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 11px; }
+.investment-table th { padding: 13px 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); text-align: left; font-weight: 400; white-space: nowrap; }
+.investment-table td { padding: 15px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.investment-table td:first-child { min-width: 220px; white-space: normal; }
+.investment-table td:first-child strong, .investment-table td:first-child small { display: block; }
+.investment-table td:first-child small { margin-top: 5px; color: var(--muted); font-size: 9px; }
+.investment-type-chip { display: inline-block; padding: 5px 8px; border-radius: 6px; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
+.investment-delete { margin-left: 8px; color: var(--muted); }
+.investment-sip-total { margin: 0 0 15px; }
+.investment-sip-total small { font-size: 11px; font-family: inherit; }
+.investment-learn-heading h2 { margin: 5px 0; font: 600 20px 'Space Grotesk', sans-serif; }
+.investment-learn-heading > p:last-child { margin: 0; color: var(--muted); font-size: 11px; }
+.investment-learn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.investment-learn-grid article { padding: 15px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.investment-learn-grid article > span { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 8px; color: var(--orange); background: var(--orange-soft); }
+.investment-learn-grid h3 { margin: 12px 0 7px; font: 600 13px 'Space Grotesk', sans-serif; }
+.investment-learn-grid p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+.investment-options { padding: 0; overflow: hidden; }
+.investment-options > h3 { margin: 0; padding: 14px 16px; font: 600 13px 'Space Grotesk', sans-serif; }
+.investment-option-row { display: grid; grid-template-columns: minmax(190px, .65fr) 2fr; gap: 20px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 10px; }
+.investment-option-row p { margin: 0; }
+.investment-disclaimer { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+@media (max-width: 900px) { .investment-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.investment-overview-grid { grid-template-columns: 1fr; }.investment-overview-grid > :first-child { grid-row: auto; } }
+@media (max-width: 600px) { .investment-summary-grid, .investment-learn-grid { grid-template-columns: 1fr 1fr; gap: 8px; }.investment-tabs { overflow-x: auto; }.investment-tabs button { padding-right: 13px; padding-left: 13px; }.investment-option-row { grid-template-columns: 1fr; gap: 5px; }.investment-summary-grid .module-stat { padding: 12px; }.investment-summary-grid .module-stat > strong { font-size: 19px; } }
 .workspace-grid { display: grid; gap: 13px; min-width: 0; }
 .workspace-grid-wide { grid-template-columns: minmax(0, 1.45fr) minmax(280px, .9fr); }
 .workspace-grid-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
