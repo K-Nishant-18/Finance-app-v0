@@ -13,7 +13,7 @@ const FinancialDocumentsPage = lazy(() => import('./FinancialDocumentsPage').the
 const TaxPlannerPage = lazy(() => import('./TaxPlannerPage').then(module => ({ default: module.TaxPlannerPage })))
 const SettingsPage = lazy(() => import('./SettingsPage').then(module => ({ default: module.SettingsPage })))
 
-type FinancePagesProps = { page: string; onToast: (message: string) => void; accessToken: string; demoMode: boolean }
+type FinancePagesProps = { page: string; onToast: (message: string) => void; accessToken: string; demoMode: boolean; light: boolean; onToggleTheme: () => void }
 type ApiTransaction = { id: number; description: string; category: string; accountName: string | null; amount: number; type: 'INCOME' | 'EXPENSE' | 'TRANSFER'; transactionDate: string; paymentMethod: string | null; notes: string | null; recurring: boolean; subscription: boolean; taxDeductible: boolean }
 type TransactionPageResult = { content: ApiTransaction[]; totalElements: number; totalPages: number }
 type CatalogAccount = { id: number; name: string; type: string; currency: string; archived: boolean }
@@ -174,11 +174,11 @@ function TransactionPage({ onToast, accessToken, demoMode }: { onToast: (message
 
 const workspacePages = new Set(['Expenses', 'Income', 'Budgets', 'Investments', 'Portfolio', 'Net Worth', 'Goals', 'Assets', 'Loans & Liabilities', 'Subscriptions', 'Taxes', 'Reports', 'Analytics', 'Financial Documents', 'Insights', 'Accounts', 'Categories & Tags', 'Settings'])
 
-export function FinancePages({ page, onToast, accessToken, demoMode }: FinancePagesProps) {
+export function FinancePages({ page, onToast, accessToken, demoMode, light, onToggleTheme }: FinancePagesProps) {
   if (page === 'Insights') return <FinanceInsightsPage demoMode={demoMode} accessToken={accessToken} />
   if (page === 'Financial Documents') return <FinancialDocumentsPage demoMode={demoMode} onToast={onToast} accessToken={accessToken} />
   if (page === 'Taxes') return <TaxPlannerPage demoMode={demoMode} />
-  if (page === 'Settings') return <SettingsPage accessToken={accessToken} demoMode={demoMode} onToast={onToast} />
+  if (page === 'Settings') return <SettingsPage accessToken={accessToken} demoMode={demoMode} onToast={onToast} light={light} onToggleTheme={onToggleTheme} />
   if (page === 'Notes') return <div className="module-page"><NotesPage demoMode={demoMode} /></div>
   if (page === 'Transactions') return <div className="module-page"><TransactionPage onToast={onToast} accessToken={accessToken} demoMode={demoMode} /></div>
   if (page === 'Accounts' || page === 'Categories & Tags') return <FinanceCatalogPage page={page} onToast={onToast} accessToken={accessToken} demoMode={demoMode} />

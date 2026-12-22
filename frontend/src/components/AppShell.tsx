@@ -17,6 +17,7 @@ type AppShellProps = { light: boolean; accessToken: string; demoMode: boolean; u
 type DashboardTransaction = { id: number; description: string; category: string; accountName: string | null; amount: number; type: 'INCOME' | 'EXPENSE' | 'TRANSFER'; transactionDate: string }
 type DashboardSummary = { periodStart: string; periodEnd: string; monthlyIncome: number; monthlyExpenses: number; netCashFlow: number; savingsRatePercent: number; transactionCount: number; recentTransactions: DashboardTransaction[] }
 type DashboardAccount = { id: number; type: string; openingBalance: number; archived: boolean }
+type WorkspacePreferences = { displayName?: string; compactNumbers?: boolean; alerts?: boolean }
 
 const navigation = [
   { label: 'Overview', icon: LayoutDashboard, group: 'Workspace' },
@@ -71,12 +72,17 @@ export function AppShell({ light, accessToken, demoMode, userDisplayName, userEm
   const goalsQuery = useQuery({ queryKey: ['planning', accessToken, 'GOAL'], queryFn: () => apiRequest<{id:number;name:string;amount:number;currentAmount:number}[]>('/api/v1/planning/GOAL'), enabled: !demoMode })
   const subscriptionsQuery = useQuery({ queryKey: ['planning', accessToken, 'SUBSCRIPTION'], queryFn: () => apiRequest<{id:number;name:string;amount:number;cadence:string;nextRenewal:string|null}[]>('/api/v1/planning/SUBSCRIPTION'), enabled: !demoMode })
   const liabilitiesQuery = useQuery({ queryKey: ['planning', accessToken, 'LIABILITY'], queryFn: () => apiRequest<{id:number;name:string;amount:number;currentAmount:number;targetDate:string|null;nextRenewal:string|null}[]>('/api/v1/planning/LIABILITY'), enabled: !demoMode })
+  const preferencesQuery = useQuery({ queryKey: ['workspace-preferences', accessToken], queryFn: () => apiRequest<{details:string}[]>('/api/v1/workspace-records?resource=SETTINGS'), enabled: !demoMode })
+  let workspacePreferences: WorkspacePreferences = {}
+  try { workspacePreferences = JSON.parse(preferencesQuery.data?.[0]?.details ?? '{}') as WorkspacePreferences } catch { workspacePreferences = {} }
+  const displayName = workspacePreferences.displayName?.trim() || userDisplayName
+  const formatOverviewAmount = workspacePreferences.compactNumbers ? formatCompactINR : formatINR
   const dashboard = dashboardQuery.data
   const openingBalances = (accountsQuery.data ?? []).filter((account) => !account.archived).reduce((sum, account) => sum + Number(account.openingBalance), 0)
   const cashflowMax = Math.max(dashboard?.monthlyIncome ?? 0, dashboard?.monthlyExpenses ?? 0, 1)
   const today = new Date().toISOString().slice(0, 10)
   const upcomingCutoff = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10)
-  const scheduledItems = [...(subscriptionsQuery.data ?? []).filter(item => item.nextRenewal && item.nextRenewal >= today && item.nextRenewal <= upcomingCutoff).map(item => ({ name: item.name, date: item.nextRenewal!, amount: item.amount, kind: 'Renewal' })), ...(liabilitiesQuery.data ?? []).filter(item => item.nextRenewal && item.nextRenewal >= today && item.nextRenewal <= upcomingCutoff).map(item => ({ name: item.name, date: item.nextRenewal!, amount: item.amount, kind: 'Payment' }))].sort((a, b) => a.date.localeCompare(b.date))
+  const scheduledItems = (workspacePreferences.alerts === false ? [] : [...(subscriptionsQuery.data ?? []).filter(item => item.nextRenewal && item.nextRenewal >= today && item.nextRenewal <= upcomingCutoff).map(item => ({ name: item.name, date: item.nextRenewal!, amount: item.amount, kind: 'Renewal' })), ...(liabilitiesQuery.data ?? []).filter(item => item.nextRenewal && item.nextRenewal >= today && item.nextRenewal <= upcomingCutoff).map(item => ({ name: item.name, date: item.nextRenewal!, amount: item.amount, kind: 'Payment' }))].sort((a, b) => a.date.localeCompare(b.date)))
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -109,8 +115,8 @@ export function AppShell({ light, accessToken, demoMode, userDisplayName, userEm
           <button className="icon-button sidebar-close" aria-label="Close navigation" onClick={() => setMenuOpen(false)}><X size={18} /></button>
         </div>
         <button className="workspace-select" onClick={() => setToast('Personal workspace selected')}>
-          <span className="workspace-avatar">{userDisplayName.trim().charAt(0).toUpperCase()}</span>
-          <span className="workspace-copy"><strong>{userDisplayName}</strong><small>Personal workspace</small></span>
+          <span className="workspace-avatar">{displayName.trim().charAt(0).toUpperCase()}</span>
+          <span className="workspace-copy"><strong>{displayName}</strong><small>Personal workspace</small></span>
           <ChevronDown size={15} className="muted-icon" />
         </button>
         <nav className="nav-stack">
@@ -142,7 +148,7 @@ export function AppShell({ light, accessToken, demoMode, userDisplayName, userEm
           <button className={`nav-item bottom-nav ${active === 'Settings' ? 'nav-item-active' : ''}`} onClick={() => setActive('Settings')}><Settings2 size={17} /><span>Settings</span></button>
           <button className="nav-item bottom-nav" onClick={() => setToast('Help center is coming soon')}><CircleHelp size={17} /><span>Help & support</span></button>
           <button className="nav-item bottom-nav" onClick={onSignOut}><LogOut size={17} /><span>{demoMode ? 'Exit demo' : 'Sign out'}</span></button>
-          <div className="profile-row"><div className="profile-avatar">{userDisplayName.split(/\s+/).map((part) => part.charAt(0)).slice(0, 2).join('').toUpperCase()}</div><div className="profile-copy"><strong>{userDisplayName}</strong><small>{userEmail}</small></div><button className="icon-button profile-more" aria-label="Profile options" onClick={() => setToast('Profile menu opened')}><Ellipsis size={18} /></button></div>
+          <div className="profile-row"><div className="profile-avatar">{userDisplayName.split(/\s+/).map((part) => part.charAt(0)).slice(0, 2).join('').toUpperCase()}</div><div className="profile-copy"><strong>{displayName}</strong><small>{userEmail}</small></div><button className="icon-button profile-more" aria-label="Profile options" onClick={() => setToast('Profile menu opened')}><Ellipsis size={18} /></button></div>
         </div>
       </aside>
 
@@ -166,11 +172,11 @@ export function AppShell({ light, accessToken, demoMode, userDisplayName, userEm
 
             <section className="metric-grid command-center-metrics" aria-label="Financial overview">
               {[
-                { label: 'Monthly income', value: formatCompactINR(dashboard?.monthlyIncome ?? 0), note: demoMode ? 'Illustrative sample data' : 'Current month · saved transactions', icon: ArrowDownLeft, tone: 'income-icon' },
-                { label: 'Monthly expenses', value: formatCompactINR(dashboard?.monthlyExpenses ?? 0), note: demoMode ? 'Illustrative sample data' : 'Current month · saved transactions', icon: ArrowUpRight, tone: 'expense-icon' },
-                { label: 'Net cash flow', value: formatCompactINR(dashboard?.netCashFlow ?? 0), note: demoMode ? 'Illustrative sample data' : 'Income minus expenses this month', icon: Activity, tone: 'income-icon', positive: (dashboard?.netCashFlow ?? 0) >= 0 },
+                { label: 'Monthly income', value: formatOverviewAmount(dashboard?.monthlyIncome ?? 0), note: demoMode ? 'Illustrative sample data' : 'Current month · saved transactions', icon: ArrowDownLeft, tone: 'income-icon' },
+                { label: 'Monthly expenses', value: formatOverviewAmount(dashboard?.monthlyExpenses ?? 0), note: demoMode ? 'Illustrative sample data' : 'Current month · saved transactions', icon: ArrowUpRight, tone: 'expense-icon' },
+                { label: 'Net cash flow', value: formatOverviewAmount(dashboard?.netCashFlow ?? 0), note: demoMode ? 'Illustrative sample data' : 'Income minus expenses this month', icon: Activity, tone: 'income-icon', positive: (dashboard?.netCashFlow ?? 0) >= 0 },
                 { label: 'Savings rate', value: `${(dashboard?.savingsRatePercent ?? 0).toFixed(1)}%`, note: demoMode ? 'Illustrative sample calculation' : dashboard?.monthlyIncome ? 'Calculated from saved transactions' : 'Add income to calculate a rate', icon: ShieldCheck, tone: 'savings-icon', positive: (dashboard?.savingsRatePercent ?? 0) >= 0 },
-                { label: 'Opening balances', value: formatCompactINR(openingBalances), note: demoMode ? 'Illustrative sample balances' : 'Across active accounts', icon: Wallet, tone: 'income-icon' },
+                { label: 'Opening balances', value: formatOverviewAmount(openingBalances), note: demoMode ? 'Illustrative sample balances' : 'Across active accounts', icon: Wallet, tone: 'income-icon' },
                 { label: 'Transactions recorded', value: (dashboard?.transactionCount ?? 0).toLocaleString('en-IN'), note: demoMode ? 'Illustrative sample records' : 'All saved records', icon: BriefcaseBusiness, tone: 'savings-icon' },
               ].map(({ label, value, note, icon: Icon, tone, positive }, index) => <article className={`metric-card ${index === 0 ? 'metric-primary' : ''}`} key={label}>
                 <div className="metric-heading"><span>{label}</span>{index === 0 ? <button className="metric-action" aria-label={showBalance ? 'Hide balances' : 'Show balances'} onClick={() => setShowBalance((current) => !current)}>{showBalance ? <Eye size={15} /> : <EyeOff size={15} />}</button> : <span className={`metric-icon ${tone}`}><Icon size={15} /></span>}</div>
@@ -193,7 +199,7 @@ export function AppShell({ light, accessToken, demoMode, userDisplayName, userEm
 
             <section className="panel transactions-panel"><div className="panel-header transaction-header"><div><p className="section-kicker">{demoMode ? 'RECENT ACTIVITY · SAMPLE' : 'RECENT ACTIVITY · LIVE'}</p><h2>Latest transactions</h2></div><button className="text-action" onClick={() => setActive('Transactions')}>See all <ArrowUpRight size={13} /></button></div><div className="transaction-list">{dashboard?.recentTransactions.map((transaction) => { const positive = transaction.type === 'INCOME'; const date = new Intl.DateTimeFormat('en-IN', { month: 'short', day: '2-digit' }).format(new Date(`${transaction.transactionDate}T00:00:00`)); return <div className="transaction-row" key={transaction.id}><div className={`merchant-icon merchant-${positive ? 'green' : transaction.type === 'TRANSFER' ? 'blue' : 'orange'}`}>{transaction.description.charAt(0).toUpperCase()}</div><div className="transaction-info"><strong>{transaction.description}</strong><span>{transaction.category} · {date}</span></div><span className={`transaction-amount ${positive ? 'amount-positive' : ''}`}>{positive ? '+' : '−'}{formatINR(transaction.amount)}</span><button className="icon-button transaction-more" aria-label={`Open ${transaction.description} in transactions`} onClick={() => setActive('Transactions')}><Ellipsis size={17} /></button></div> })}{!dashboardQuery.isPending && !dashboardQuery.isError && (dashboard?.recentTransactions.length ?? 0) === 0 && <div className="workspace-plan-card"><strong>No transactions recorded yet</strong><p>Add your first transaction to see recent activity here.</p><button className="secondary-button" onClick={() => setActive('Transactions')}>Add a transaction</button></div>}{dashboardQuery.isError && <p className="transaction-state-error" role="alert">Could not load recent transactions. Retry from the page or check the API connection.</p>}</div></section>
             <footer className="page-footer"><span><ShieldCheck size={14} /> {demoMode ? 'Illustrative sample data · no account connected' : 'Current-month summary · Private API'}</span><span>Made for a clearer money life <Sparkles className="footer-heart" size={12} /></span></footer>
-          </> : active === 'Design System' ? <DesignSystem /> : <Suspense fallback={<div className="module-loading" role="status">Loading {active.toLowerCase()}…</div>}><FinancePages page={active} onToast={setToast} accessToken={accessToken} demoMode={demoMode} /></Suspense>}
+          </> : active === 'Design System' ? <DesignSystem /> : <Suspense fallback={<div className="module-loading" role="status">Loading {active.toLowerCase()}…</div>}><FinancePages page={active} onToast={setToast} accessToken={accessToken} demoMode={demoMode} light={light} onToggleTheme={onToggleTheme} /></Suspense>}
         </div>
       </main>
 

@@ -6,7 +6,7 @@ import { endSession, getCurrentUser, restoreSession, setAccessToken, type AuthUs
 
 export default function App() {
   const queryClient = useQueryClient()
-  const [light, setLight] = useState(false)
+  const [light, setLight] = useState(() => localStorage.getItem('finance-theme') === 'light')
   const [accessToken, setToken] = useState<string | null>(null)
   const [user, setUser] = useState<AuthUser | null>(null)
   const [demoMode, setDemoMode] = useState(false)
@@ -14,6 +14,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = light ? 'light' : 'dark'
+    localStorage.setItem('finance-theme', light ? 'light' : 'dark')
   }, [light])
 
   useEffect(() => {

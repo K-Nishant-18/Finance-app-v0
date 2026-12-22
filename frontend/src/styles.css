@@ -620,7 +620,7 @@ h1, h2, p { margin-top: 0; }
 .workspace-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .workspace-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--bg); font-size: 9px; cursor: pointer; }
 .workspace-tag:hover { color: var(--text); border-color: var(--subtle); }
-.workspace-settings-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: start; gap: 14px; }
+.workspace-settings-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; width: min(100%, 980px); }
 .workspace-settings-nav { display: flex; flex-direction: column; gap: 3px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .workspace-settings-nav > span { padding: 9px; border-radius: 5px; color: var(--muted); font-size: 9px; }
 .workspace-settings-nav > .workspace-settings-active { color: var(--orange); background: var(--orange-soft); font-weight: 600; }
