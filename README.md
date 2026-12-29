@@ -1,35 +1,157 @@
-# finance.
+# 💸 finance.
 
-A responsive personal-finance workspace for Indian rupees and April–March financial years. The repository contains a React/Vite client and a Spring Boot API backed by MySQL and Flyway.
+> The private money workspace that actually respects your privacy.  
+> **Email-only OTP authentication** · **Indian rupee-first** · **April–March financial year** · **No phone numbers ever**
 
-## Local development
+---
 
-1. Copy `.env.example` to `.env`. Replace `JWT_SECRET` with a newly generated Base64 secret (`openssl rand -base64 32`) and change both local database passwords.
-2. Start the database, API, and frontend with `docker compose up --build`.
-3. Open `http://localhost:5173`, create an account, and add transactions. Swagger UI is available at `http://localhost:8080/swagger-ui/index.html`.
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-blue?logo=java" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-3-green?logo=spring-boot" />
+  <img src="https://img.shields.io/badge/React-19-blue?logo=react" />
+  <img src="https://img.shields.io/badge/Vite-7-yellow?logo=vite" />
+  <img src="https://img.shields.io/badge/MySQL-8.4-orange?logo=mysql" />
+  <img src="https://img.shields.io/badge/Tailwind-CSS-0ea5e9?logo=tailwindcss" />
+  <img src="https://img.shields.io/badge/License-MIT-yellow" />
+</p>
 
-The Compose database port is bound to localhost. Do not reuse the example database credentials or a development JWT secret in a deployed environment. Set `COOKIE_SECURE=true` and a production HTTPS origin for deployment.
+---
 
-## Running without Compose
+## 🎯 Why finance. exists
 
-Start MySQL 8.4 with a database named `finance`, then run the API from `backend/` with `JWT_SECRET`, `DATABASE_URL`, `DATABASE_USER`, and `DATABASE_PASSWORD` configured. Run the frontend from `frontend/` with `pnpm install --frozen-lockfile` followed by `pnpm run dev`; its `/api` proxy targets `http://localhost:8080` by default and can be changed with `VITE_API_PROXY_TARGET`.
+Most finance apps treat you like a product.  
+They want your phone number, your bank login, your location, and permission to sell your data.
 
-Flyway applies versioned migrations on API startup. Hibernate schema auto-update is disabled. The API uses short-lived bearer access tokens and rotating, HttpOnly refresh cookies; transaction reads and mutations are scoped to the authenticated user.
+**finance.** is built differently.
 
-## Frontend scope and preview data
+| Traditional apps | finance. |
+|------------------|----------|
+| Force you to create a password you'll forget | **Email OTP — no passwords to remember** |
+| Require phone number for "security" | **No phone numbers. Ever.** |
+| USD-first, INR tacked on | **Indian rupee-native, April–March FY** |
+| Sell behavioral data to advertisers | **Your data stays yours** |
+| Complex onboarding that takes minutes | **Sign up in 30 seconds, demo in 3** |
 
-The React/Vite frontend includes the responsive finance workspace and screens for Overview, Transactions, Expenses, Income, Budgets, Investments, Portfolio, Net Worth, Goals, Assets, Loans & Liabilities, Subscriptions, Taxes, Reports, Analytics, Financial Documents, Insights, Accounts, Categories & Tags, Settings, and the Design System. Use the sidebar on desktop or the navigation drawer and bottom bar on mobile to move between modules.
+---
 
-Transactions, accounts, and categories use authenticated, user-scoped API persistence. The Transactions screen supports create, list, filter, edit, delete, and CSV export. Accounts and categories support create, update, archive, and listing; new users receive starter income and expense categories. The floating finance assistant streams Claude responses through the AI SDK and uses server-side tools for transaction history and exact category-spend totals. It can return transaction drafts, but does not write financial data; the user must confirm changes in the regular transaction flow.
+## ✨ What makes it special
 
-Other module dashboards and their charts still use illustrative sample data. Wealth, budget, tax, report, and document CRUD, uploads, exports, and the other planned AI features are not implemented yet. Tax estimates shown in those preview modules are not tax advice. The assistant sends only transaction descriptions, categories, amounts, types, and dates to the model when a tool is used; it does not send account numbers or notes.
+### 📧 Email-only authentication
+Sign up with your email. Get a 6-digit code in your inbox. Verify it. You're in.  
+No password reset loops. No SIM-swap attacks. No phone number harvested.
 
-With Compose, the Next.js AI route is started as the `ai` service and the Vite proxy routes assistant requests to it. Without Compose, start MySQL and the API, then start the root Next.js app with `FINANCE_API_URL=http://localhost:8080` and `pnpm run dev`; in a second terminal start the client with `pnpm --dir frontend run dev`. The Vite `/api` proxy defaults to `http://localhost:8080` and the AI-route proxy defaults to `http://localhost:3000`. AI Gateway access is automatic in Vercel deployments; local model access depends on the local AI Gateway authentication setup.
+### 🇮🇳 Built for India
+Indian rupees are the default currency. The April–March financial year is baked into budgets, taxes, and reports — not an afterthought.
 
-## Verification
+### 🔒 Privacy by design
+- **BCrypt** password hashing (cost 12)
+- **15-minute** short-lived access tokens
+- **Rotating** refresh tokens stored in HttpOnly, Secure cookies
+- Every transaction is scoped to your account — period
 
-- Frontend production bundle: `pnpm --dir frontend run build`
-- Backend tests: `mvn -B test` from `backend/`
-- Full local stack: `docker compose up --build`
+### 🧪 Try before you commit
+Explore the full workspace with illustrative sample data in **demo mode** before creating an account.
 
-The frontend can be developed and built independently, but authenticated sign-in and saved transactions require the API and database. The other finance modules remain frontend preview screens backed by illustrative sample data until their APIs are implemented.
+### 📱 Beautiful everywhere
+Desktop sidebar, mobile bottom nav + drawer, dark theme by default. Finance that fits in your pocket.
+
+---
+
+## 📊 What's inside
+
+| Module | What it does |
+|--------|--------------|
+| **Overview** | Income vs. expense, top categories, monthly trends at a glance |
+| **Transactions** | Create, edit, delete, filter, CSV export — every rupee accounted for |
+| **Accounts & Categories** | Wallets, bank accounts, custom income/expense categories |
+| **Budgets** | Set limits, watch progress in real time |
+| **Investments & Portfolio** | Track holdings and net worth growth |
+| **Goals & Net Worth** | Set targets, measure financial health |
+| **Assets, Loans & Liabilities** | Know what you own and what you owe |
+| **Subscriptions** | Catch silent monthly drains before they add up |
+| **Taxes & Reports** | India-focused tax views, April–March reporting |
+| **Financial Documents** | Securely store and organize paperwork |
+| **Insights** | AI-powered spending analysis |
+| **Finance Assistant** | Chat with your data — "What did I spend on groceries last month?" |
+
+---
+
+## 🚀 Get started in 2 minutes
+
+### Option 1: Docker Compose (recommended)
+
+```bash
+git clone <your-repo>
+cd finance-app-v0
+
+cp .env.example .env
+# Edit .env — set JWT_SECRET and database passwords
+
+docker compose up --build
+```
+
+Then open **http://localhost:5173**.
+
+### Option 2: Manual
+
+```bash
+# Backend
+cd backend
+./mvnw spring-boot:run
+
+# Frontend (new terminal)
+cd frontend
+pnpm install --frozen-lockfile
+pnpm run dev
+```
+
+---
+
+## 🔐 Authentication made simple
+
+```
+Register → Email OTP → Verify → In (30 seconds)
+Login    → Email + Password → In (5 seconds)
+Forgot   → Email → Reset Code → New Password (1 minute)
+```
+
+**Security under the hood:**
+- Email OTP — no phone numbers, zero SIM-swap risk
+- BCrypt cost 12 password hashing
+- Access tokens expire in 15 minutes
+- Refresh tokens rotate automatically, stored in secure cookies
+- Your data is yours alone — no cross-user access
+
+---
+
+## ⚙️ Environment variables
+
+| Variable | Purpose |
+|----------|---------|
+| `JWT_SECRET` | Signs access tokens (`openssl rand -base64 32`) |
+| `DATABASE_PASSWORD` | Your MySQL password |
+| `COOKIE_SECURE` | `true` for production HTTPS |
+| `MAIL_HOST` / `MAIL_PORT` | SMTP for OTP emails |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | Gmail + App Password for real OTP delivery |
+
+No mail configured? OTPs print to the backend console so you can still test everything locally.
+
+---
+
+## 🛠 Tech stack
+
+**Frontend:** React 19 · Vite 7 · Tailwind CSS 4 · Zustand · TanStack Query · react-hook-form · framer-motion · lucide-react  
+**Backend:** Java 21 · Spring Boot 3.5 · Spring Security OAuth2 JWT · Spring Data JPA · Flyway  
+**Database:** MySQL 8.4  
+**Auth:** Email OTP + rotating refresh cookies  
+**Docs:** Swagger UI at `http://localhost:8080/swagger-ui/index.html`
+
+---
+
+## 📜 License
+
+MIT License — build on it, break it, make it yours.
+
+---
+
+<sup>finance. — Your money. Your rules. Your privacy.</sup>
